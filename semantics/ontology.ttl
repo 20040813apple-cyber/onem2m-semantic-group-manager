@@ -1,0 +1,5 @@
+@prefix iot: <urn:iot:> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+iot:Lamp a rdfs:Class .
+iot:ClassroomLamp rdfs:subClassOf iot:Lamp .
+iot:LEDPanel rdfs:subClassOf iot:Lamp .

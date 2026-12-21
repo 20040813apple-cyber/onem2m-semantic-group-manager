@@ -1,0 +1,5 @@
+[
+  {"id":"ae_01","type":"ClassroomLamp","floor":2,"room":"classroom","operations":["turnOff","turnOn"]},
+  {"id":"ae_02","type":"LEDPanel","floor":2,"room":"classroom","operations":["turnOff","turnOn"]},
+  {"id":"ae_03","type":"ClassroomLamp","floor":1,"room":"classroom","operations":["turnOff","turnOn"]}
+]

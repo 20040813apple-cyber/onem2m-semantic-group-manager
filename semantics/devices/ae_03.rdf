@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:iot="urn:iot:">
+  <rdf:Description rdf:about="urn:device:ae_03">
+    <rdf:type rdf:resource="urn:iot:ClassroomLamp"/>
+    <iot:floor rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</iot:floor>
+    <iot:room>classroom</iot:room>
+    <iot:operation rdf:resource="urn:iot:turnOff"/>
+    <iot:operation rdf:resource="urn:iot:turnOn"/>
+    <iot:commandContainer>/in-cse/in-name/ae_03/cmd</iot:commandContainer>
+  </rdf:Description>
+</rdf:RDF>
