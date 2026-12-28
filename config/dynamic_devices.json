@@ -1,0 +1,9 @@
+[
+  {"id":"ae_01","type":"ClassroomLamp","floor":2,"room":"classroom","operations":["turnOff","turnOn"],"command_format":"empty-json"},
+  {"id":"ae_02","type":"LEDPanel","floor":2,"room":"classroom","operations":["turnOff","turnOn"],"command_format":"empty-json"},
+  {"id":"ae_03","type":"ClassroomLamp","floor":1,"room":"classroom","operations":["turnOff","turnOn"],"command_format":"empty-json"},
+  {"id":"ae_04","type":"AirConditioner","floor":2,"room":"classroom","operations":["turnOff"],"command_format":"empty-json"},
+  {"id":"ae_05","type":"EmergencyLamp","floor":2,"room":"classroom","operations":["turnOn"],"command_format":"empty-json"},
+  {"id":"ae_06","type":"ClassroomLamp","floor":null,"room":"classroom","operations":["turnOff","turnOn"],"command_format":"empty-json"},
+  {"id":"ae_07","type":"ClassroomLamp","floor":2,"room":"classroom","operations":["turnOff"],"command_format":"legacy"}
+]
