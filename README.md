@@ -29,7 +29,7 @@
 ### 環境需求
 
 - WSL2 Ubuntu、Docker Desktop（已啟用 WSL 整合）、Docker Compose。
-- 課程 Lab 5/8 使用的 Eclipse OM2M 1.4.1 Linux x86_64 IN-CSE product。
+- GitHub Container Registry 私人 Image 的讀取權限（使用共享 Image 不需要完成 Lab 5/8 或自行編譯 OM2M）。
 - GitHub 私人 repository 的存取權限。
 
 ### 1. 取得程式碼
@@ -47,34 +47,38 @@ git switch feature/dynamic-group-management
 git pull
 ```
 
-### 2. 匯入 OM2M product
+### 2. 下載共享 OM2M Image 並啟動（推薦）
 
-Repository 不包含 OM2M 編譯產物，需從各自的 Lab 環境匯入相同版本的 IN-CSE（不是 MN-CSE）。
+本專案已發佈私人 OM2M Image：ghcr.io/20040813apple-cyber/onem2m-in-cse:1.4.1。組員須取得 Package 讀取權限，並使用自己的 GitHub 帳號與具有 read:packages 權限的 Personal Access Token (classic) 登入 GHCR。
+
+```bash
+docker login ghcr.io
+# Username：自己的 GitHub 帳號；Password：自己的 PAT (classic)
+test -f .env || cp .env.example .env
+docker compose -f docker-compose.shared.yml -f docker-compose.dashboard.yml up -d
+docker compose -f docker-compose.shared.yml -f docker-compose.dashboard.yml ps
+```
+
+Compose 預設下載共享 Image，無需匯入 om2m-product，也不需自行 build。若出現 denied，請確認 Package 權限和 Token。組員全新電腦重現流程仍待驗證。
+
+### 3. 自行建置 OM2M（選用）
+
+已有 Lab 5/8 的 Linux x86_64 IN-CSE product 時，也可以繼續使用原本的本機建置流程：
 
 ```bash
 bash scripts/import_product.sh
-```
-
-若 product 不在預設路徑，可將實際 Linux IN-CSE product 目錄當成參數傳入：
-
-```bash
-bash scripts/import_product.sh "/path/to/in-cse/linux/gtk/x86_64"
-```
-
-已經有 om2m-product 資料夾且版本正確時，不需要再次匯入。更多共享環境資訊請見 [GitHub 共享操作](docs/github.md)。
-
-### 3. 啟動 Docker
-
-在 repository 根目錄執行：
-
-```bash
 test -f .env || cp .env.example .env
-docker compose up -d --build
-docker compose ps
-docker compose logs -f om2m
+docker compose -f docker-compose.yml -f docker-compose.dashboard.yml up -d --build
 ```
 
-確認 OM2M 啟動後按 Ctrl+C 離開 logs（不會停止容器）。
+已有正確版本的 om2m-product 時跳過匯入；若 product 不在預設位置，將實際目錄傳入 import_product.sh。選擇其中一種 Compose 基礎設定即可，不要在同一時刻混用兩種環境。下方指令預設使用共享 Image；自行建置者將 docker-compose.shared.yml 換成 docker-compose.yml。
+
+確認 OM2M 啟動狀態：
+
+```bash
+docker compose -f docker-compose.shared.yml -f docker-compose.dashboard.yml logs --tail=100 om2m
+```
+
 
 - OM2M Resource Tree：http://localhost:8080/webpage/welcome/index.html?context=/~&cseId=in-cse
 - oneM2M API：http://localhost:8080/~/in-cse/in-name
@@ -86,7 +90,7 @@ docker compose logs -f om2m
 啟動 Dashboard：
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.dashboard.yml up -d dashboard
+docker compose -f docker-compose.shared.yml -f docker-compose.dashboard.yml up -d dashboard
 ```
 
 開啟 http://localhost:8501 。初次啟動需等待模擬 AE 註冊及初始群組建立。
@@ -102,10 +106,10 @@ Dashboard 使用實際 OM2M API，而非固定展示資料；設備行為為模�
 
 ```bash
 # 查看 Dashboard 是否就緒
-docker compose -f docker-compose.yml -f docker-compose.dashboard.yml logs --tail=100 dashboard
+docker compose -f docker-compose.shared.yml -f docker-compose.dashboard.yml logs --tail=100 dashboard
 
 # 停止 Dashboard（保留 OM2M）
-docker compose -f docker-compose.yml -f docker-compose.dashboard.yml stop dashboard
+docker compose -f docker-compose.shared.yml -f docker-compose.dashboard.yml stop dashboard
 ```
 
 若 8501 已被占用，可在 .env 設定 DASHBOARD_PORT=18501 後重新啟動並開啟 http://localhost:18501 。
@@ -115,8 +119,8 @@ docker compose -f docker-compose.yml -f docker-compose.dashboard.yml stop dashbo
 ### 平台與基本群組
 
 ```bash
-docker compose exec app python -m scripts.verify_platform
-docker compose exec app python -m scripts.demo_group
+docker compose -f docker-compose.shared.yml -f docker-compose.dashboard.yml exec app python -m scripts.verify_platform
+docker compose -f docker-compose.shared.yml -f docker-compose.dashboard.yml exec app python -m scripts.demo_group
 ```
 
 平台的 CSEBase、AE、Container/CIN、Group create/update、fanOutPoint、Group delete、Subscription、Discovery 皆 PASS。基本群組測試的 4 次命令與 6 筆 ACK 皆符合預期。
@@ -124,7 +128,7 @@ docker compose exec app python -m scripts.demo_group
 ### 動態群組整合測試
 
 ```bash
-docker compose exec app python -m scripts.experiment_runner --interval 5 --timeout 45
+docker compose -f docker-compose.shared.yml -f docker-compose.dashboard.yml exec app python -m scripts.experiment_runner --interval 5 --timeout 45
 ```
 
 2026-12-28 實際 OM2M 重跑結果：
@@ -146,7 +150,7 @@ docker compose exec app python -m scripts.experiment_runner --interval 5 --timeo
 ### 單元測試
 
 ```bash
-docker compose exec app python -m unittest discover -s tests -v
+docker compose -f docker-compose.shared.yml -f docker-compose.dashboard.yml exec app python -m unittest discover -s tests -v
 ```
 
 目前 20/20 測試通過（含模擬 CSE 的 Dashboard 操作測試）。更多測試與命令列操作說明見 [平台驗證紀錄](docs/week1_test_results.md) 及 [動態群組操作](docs/week2_dynamic.md)。

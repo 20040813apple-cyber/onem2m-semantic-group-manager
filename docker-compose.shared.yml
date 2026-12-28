@@ -1,6 +1,6 @@
 services:
   om2m:
-    image: ${OM2M_IMAGE:?Set OM2M_IMAGE to the shared OM2M image}
+    image: ${OM2M_IMAGE:-ghcr.io/20040813apple-cyber/onem2m-in-cse:1.4.1}
     ports:
       - "127.0.0.1:${OM2M_PORT:-8080}:8080"
   app:

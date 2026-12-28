@@ -1,45 +1,30 @@
 # GitHub 共享操作
 
-## 1. 共用程式碼
+程式碼位於私人 repository，OM2M 1.4.1 IN-CSE Image 已發佈至私人 GitHub Container Registry：
 
-建議建立 private repository `onem2m-semantic-group-manager`，邀請組員為 collaborator。先在自己的 Git 設定作者名稱及 GitHub 帳號信箱（可使用 GitHub 提供的 noreply 信箱），再從 repo root 執行：
+- Repository：https://github.com/20040813apple-cyber/onem2m-semantic-group-manager
+- Package：ghcr.io/20040813apple-cyber/onem2m-in-cse:1.4.1
 
-```bash
-git status
-git add .
-git commit -m "Complete week 1 OM2M platform and group control"
-git remote add origin https://github.com/OWNER/onem2m-semantic-group-manager.git
-git push -u origin main
-```
+## 組員取得環境
 
-OWNER 換成實際 GitHub 帳號；若 remote 已存在，先用 git remote -v 確認。不要上傳 .env、token、om2m-product、資料庫或未審查的測試原始 JSON。GitHub repository 僅含程式碼、設定範例及已整理的驗證紀錄。
-
-## 2. 共用 OM2M Image（選用）
-
-現有 Image 名稱為 code-om2m（可先用 docker compose images 確認）。如果希望組員不必另外匯入原本的 IN-CSE product，可在確認 OM2M、內含依賴及課程套件的再散布授權、授權文件與責任後，將經審查的映像發佈至 GitHub Container Registry（GHCR）。請勿將現有執行中的容器 commit 成映像，以免包含資料庫及實驗資料。
-
-在確認授權及目的地之後，使用 GitHub CLI 或 Docker 標準登入互動方式，勿將 token 寫入程式碼或 .env。以下為需要替換 OWNER 的指令範例：
+請先接受 Repository 邀請，並確認 Package 對組員具有讀取權限（可繼承已連結 Repository 的存取權限）。使用自己的 PAT (classic)，只需 read:packages 權限用於下載 Image，不要共享管理者 Token。
 
 ```bash
-docker tag code-om2m ghcr.io/OWNER/onem2m-in-cse:1.4.1-week1
-docker push ghcr.io/OWNER/onem2m-in-cse:1.4.1-week1
-```
-
-使用 private package，確認組員具備讀取權限，並記下 push 的 image digest；正式重現時使用 digest 而非可變 tag。此檔案提供操作規劃，尚未實際發佈映像。
-
-## 3. 組員取得環境
-
-若已有授權的共享 Image：
-
-```bash
-git clone https://github.com/OWNER/onem2m-semantic-group-manager.git
+git clone -b feature/dynamic-group-management https://github.com/20040813apple-cyber/onem2m-semantic-group-manager.git
 cd onem2m-semantic-group-manager
-export OM2M_IMAGE=ghcr.io/OWNER/onem2m-in-cse:1.4.1-week1
-docker compose -f docker-compose.shared.yml up -d
-docker compose -f docker-compose.shared.yml exec app python -m scripts.verify_platform
-docker compose -f docker-compose.shared.yml exec app python -m scripts.demo_group
+docker login ghcr.io
+test -f .env || cp .env.example .env
+docker compose -f docker-compose.shared.yml -f docker-compose.dashboard.yml up -d
+docker compose -f docker-compose.shared.yml -f docker-compose.dashboard.yml exec app python -m scripts.verify_platform
 ```
 
-私人 package 必須先登入並取得讀取權限。主機 8080 已占用時，可在 .env 中設定 OM2M_PORT=18080；容器內部仍用 8080。此方式只共享映像與程式，而不是兩台電腦的即時 OM2M 資源。
+共享 Compose 預設使用上述 Image；也可設定 OM2M_IMAGE 覆寫版本。正式重現建議記錄 Image digest，而非僅使用可變 tag。目前已確認 Package 發佈，組員的讀取權限及全新電腦啟動流程仍待驗證。
 
-若暫無共享 Image，組員按照 README 的本機 product 匯入流程，使用相同版本的合法 OM2M 編譯成果自行 build。
+主機 8080 被占用時可在 .env 設定 OM2M_PORT=18080。各自電腦的 OM2M 資源及資料庫互相獨立。
+
+## 維護與安全
+
+- 後續更新使用個人分支與 Pull Request。
+- 發佈新 Image 前確認 OM2M、課程套件及依賴的再散布授權，檢查內容、憑證及資料；不要從執行中的容器 commit。
+- 不上傳 .env、Token、om2m-product、資料庫或未審查的測試原始 JSON。
+- 若無法取得共享 Image，可依 README 使用本機 Lab product 自行建置。
