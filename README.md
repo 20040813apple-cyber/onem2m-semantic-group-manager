@@ -65,3 +65,11 @@ git push -u origin main
 ## 6. 組員使用預先建置的映像檔
 
 若要讓組員不必重新編譯或匯入 OM2M，可使用已確認授權的相同 Docker Image，詳見 [GitHub 與映像檔共享](docs/github.md)。
+
+## 7. 第二週動態群組管理
+
+開發分支：feature/dynamic-group-management。操作流程、實驗情境及語義選取器介面見 [第二週動態群組管理](docs/week2_dynamic.md)。
+
+## 8. 即時視覺化控制台
+
+執行 `docker compose -f docker-compose.yml -f docker-compose.dashboard.yml up -d dashboard`，再瀏覽 http://localhost:8501 。操作方式見 [第二週動態群組管理](docs/week2_dynamic.md)。

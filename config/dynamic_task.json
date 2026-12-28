@@ -1,0 +1,9 @@
+{
+  "id":"off2fCls",
+  "target_types":["ClassroomLamp","LEDPanel","EmergencyLamp"],
+  "floor":2,
+  "room":"classroom",
+  "operation":"turnOff",
+  "parameters":{},
+  "command_format":"empty-json"
+}
