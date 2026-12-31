@@ -16,23 +16,28 @@ def options(parser):
     return parser
 
 
-def create_runtime(args):
-    task = json.loads((ROOT/"config/dynamic_task.json").read_text(encoding="utf-8"))
+def load_groups():
+    return [json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT/"config/groups").glob("*.json"))]
+
+
+def create_runtime(args, method="full", groups=False):
+    """groups=True manages every group in config/groups (kept out of the experiments)."""
+    tasks = load_groups() if groups else [json.loads((ROOT/"config/dynamic_task.json").read_text(encoding="utf-8"))]
     devices = json.loads((ROOT/"config/dynamic_devices.json").read_text(encoding="utf-8"))
-    runtime = DynamicRuntime(OM2MClient(), task, args.callback, args.port, args.interval)
+    runtime = DynamicRuntime(OM2MClient(), tasks[0], args.callback, args.port, args.interval, method=method,
+                             extra_tasks=tasks[1:])
     return runtime, devices
 
 
 def main():
     args = options(argparse.ArgumentParser()).parse_args()
-    run, configs = create_runtime(args)
+    run, configs = create_runtime(args, groups=True)
     run.start()
     print("Session:", run.prefix, flush=True)
     try:
         for cfg in configs:
             run.add(cfg)
-        print(json.dumps(run.wait_members(["ae_01","ae_02"]), indent=2), flush=True)
-        print('Commands: status | send | add {JSON} | modify ae_03 {"floor":2} | remove ae_02 | quit', flush=True)
+        print('Commands: status | send [GROUP_ID [turnOff|turnOn]] | add {JSON} | modify ae_03 {"floor":2} | drift ae_01 {"command_format":"legacy"} | remove ae_02 | quit', flush=True)
         while True:
             try:
                 line = input("dynamic> ").strip()
@@ -47,12 +52,16 @@ def main():
                 if action == "status":
                     result = run.status()
                 elif action == "send":
-                    result = run.dispatch()
+                    group, _, operation = rest.strip().partition(" ")
+                    result = run.dispatch(task_id=group or None, operation=operation or None)
                 elif action == "add":
                     run.add(json.loads(rest)); result = "created"
                 elif action == "modify":
                     name, _, patch = rest.partition(" ")
                     run.modify(name,json.loads(patch)); result = "updated"
+                elif action == "drift":
+                    name, _, patch = rest.partition(" ")
+                    run.drift(name,json.loads(patch)); result = "device changed, description left stale"
                 elif action == "remove":
                     run.remove(rest); result = "removed"
                 else:

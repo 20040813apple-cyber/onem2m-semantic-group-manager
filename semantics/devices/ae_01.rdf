@@ -1,11 +1,37 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:iot="urn:iot:">
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF
+   xmlns:iot="urn:iot:"
+   xmlns:m2m="https://git.onem2m.org/MAS/BaseOntology/raw/master/base_ontology.owl#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+>
   <rdf:Description rdf:about="urn:device:ae_01">
     <rdf:type rdf:resource="urn:iot:ClassroomLamp"/>
     <iot:floor rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</iot:floor>
     <iot:room>classroom</iot:room>
-    <iot:operation rdf:resource="urn:iot:turnOff"/>
-    <iot:operation rdf:resource="urn:iot:turnOn"/>
     <iot:commandContainer>/in-cse/in-name/ae_01/cmd</iot:commandContainer>
+    <m2m:hasService rdf:resource="urn:device:ae_01#service"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="urn:iot:turnOff">
+    <rdf:type rdf:resource="https://git.onem2m.org/MAS/BaseOntology/raw/master/base_ontology.owl#Command"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="urn:device:ae_01#op_turnOff">
+    <rdf:type rdf:resource="https://git.onem2m.org/MAS/BaseOntology/raw/master/base_ontology.owl#Operation"/>
+    <m2m:exposesCommand rdf:resource="urn:iot:turnOff"/>
+    <m2m:oneM2MTargetURI>/in-cse/in-name/ae_01/cmd</m2m:oneM2MTargetURI>
+    <iot:commandFormat>empty-json</iot:commandFormat>
+  </rdf:Description>
+  <rdf:Description rdf:about="urn:device:ae_01#op_turnOn">
+    <rdf:type rdf:resource="https://git.onem2m.org/MAS/BaseOntology/raw/master/base_ontology.owl#Operation"/>
+    <m2m:exposesCommand rdf:resource="urn:iot:turnOn"/>
+    <m2m:oneM2MTargetURI>/in-cse/in-name/ae_01/cmd</m2m:oneM2MTargetURI>
+    <iot:commandFormat>empty-json</iot:commandFormat>
+  </rdf:Description>
+  <rdf:Description rdf:about="urn:iot:turnOn">
+    <rdf:type rdf:resource="https://git.onem2m.org/MAS/BaseOntology/raw/master/base_ontology.owl#Command"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="urn:device:ae_01#service">
+    <rdf:type rdf:resource="https://git.onem2m.org/MAS/BaseOntology/raw/master/base_ontology.owl#Service"/>
+    <m2m:hasOperation rdf:resource="urn:device:ae_01#op_turnOff"/>
+    <m2m:hasOperation rdf:resource="urn:device:ae_01#op_turnOn"/>
   </rdf:Description>
 </rdf:RDF>

@@ -1,0 +1,31 @@
+﻿method,stage,title,expected,members,recall,false_join_rate,update_latency_ms,commands_sent,incompatible_sent,wrong_execution,executed
+fixed,initial,初始異質設備,acme_x77 light_front_a panel201,acme_x77 light_front_a panel201,1.0,0.0,,3,0,0,3
+fixed,register,新 AE 註冊,acme_x77 light_front_a panel201 zz_new_1,acme_x77 light_front_a panel201,0.75,0.0,,3,0,0,3
+fixed,complete,描述補全,acme_x77 light_front_a node_9f panel201 zz_new_1,acme_x77 light_front_a panel201,0.6,0.0,,3,0,0,3
+fixed,relocate,設備移至一樓,acme_x77 node_9f panel201 zz_new_1,acme_x77 light_front_a panel201,0.5,0.3333333333333333,,3,0,1,2
+fixed,format,指令格式變更,acme_x77 node_9f zz_new_1,acme_x77 light_front_a panel201,0.3333333333333333,0.6666666666666666,,3,1,1,1
+fixed,capability,失去關燈能力,node_9f zz_new_1,acme_x77 light_front_a panel201,0.0,1.0,,3,2,1,0
+fixed,upgrade,舊燈具韌體升級,node_9f old_lamp zz_new_1,acme_x77 light_front_a panel201,0.0,1.0,,3,2,1,0
+fixed,remove,AE 移除,node_9f old_lamp,acme_x77 light_front_a panel201,0.0,1.0,,3,2,1,0
+fixed,drift,功能改變但描述未更新,old_lamp,acme_x77 light_front_a panel201,0.0,1.0,,3,2,1,0
+fixed,after_drift,失敗回報後再次派送,old_lamp,acme_x77 light_front_a panel201,0.0,1.0,,3,2,1,0
+semantic,initial,初始異質設備,acme_x77 light_front_a panel201,acme_x77 exit_sign light_front_a old_lamp panel201 timer_lamp,1.0,0.5,,6,3,0,3
+semantic,register,新 AE 註冊,acme_x77 light_front_a panel201 zz_new_1,acme_x77 exit_sign light_front_a old_lamp panel201 timer_lamp zz_new_1,1.0,0.42857142857142855,222.7,7,3,0,4
+semantic,complete,描述補全,acme_x77 light_front_a node_9f panel201 zz_new_1,acme_x77 exit_sign light_front_a node_9f old_lamp panel201 timer_lamp zz_new_1,1.0,0.375,253.2,8,3,0,5
+semantic,relocate,設備移至一樓,acme_x77 node_9f panel201 zz_new_1,acme_x77 exit_sign node_9f old_lamp panel201 timer_lamp zz_new_1,1.0,0.42857142857142855,236.4,7,3,0,4
+semantic,format,指令格式變更,acme_x77 node_9f zz_new_1,acme_x77 exit_sign node_9f old_lamp panel201 timer_lamp zz_new_1,1.0,0.5714285714285714,,7,4,0,3
+semantic,capability,失去關燈能力,node_9f zz_new_1,acme_x77 exit_sign node_9f old_lamp panel201 timer_lamp zz_new_1,1.0,0.7142857142857143,,7,5,0,2
+semantic,upgrade,舊燈具韌體升級,node_9f old_lamp zz_new_1,acme_x77 exit_sign node_9f old_lamp panel201 timer_lamp zz_new_1,1.0,0.5714285714285714,,7,4,0,3
+semantic,remove,AE 移除,node_9f old_lamp,acme_x77 exit_sign node_9f old_lamp panel201 timer_lamp,1.0,0.6666666666666666,166.3,6,4,0,2
+semantic,drift,功能改變但描述未更新,old_lamp,acme_x77 exit_sign node_9f old_lamp panel201 timer_lamp,1.0,0.8333333333333334,,6,5,0,1
+semantic,after_drift,失敗回報後再次派送,old_lamp,acme_x77 exit_sign node_9f old_lamp panel201 timer_lamp,1.0,0.8333333333333334,,6,5,0,1
+full,initial,初始異質設備,acme_x77 light_front_a panel201,acme_x77 light_front_a panel201,1.0,0.0,,3,0,0,3
+full,register,新 AE 註冊,acme_x77 light_front_a panel201 zz_new_1,acme_x77 light_front_a panel201 zz_new_1,1.0,0.0,223.3,4,0,0,4
+full,complete,描述補全,acme_x77 light_front_a node_9f panel201 zz_new_1,acme_x77 light_front_a node_9f panel201 zz_new_1,1.0,0.0,224.9,5,0,0,5
+full,relocate,設備移至一樓,acme_x77 node_9f panel201 zz_new_1,acme_x77 node_9f panel201 zz_new_1,1.0,0.0,215.3,4,0,0,4
+full,format,指令格式變更,acme_x77 node_9f zz_new_1,acme_x77 node_9f zz_new_1,1.0,0.0,222.5,3,0,0,3
+full,capability,失去關燈能力,node_9f zz_new_1,node_9f zz_new_1,1.0,0.0,236.9,2,0,0,2
+full,upgrade,舊燈具韌體升級,node_9f old_lamp zz_new_1,node_9f old_lamp zz_new_1,1.0,0.0,214.9,3,0,0,3
+full,remove,AE 移除,node_9f old_lamp,node_9f old_lamp,1.0,0.0,202.5,2,0,0,2
+full,drift,功能改變但描述未更新,old_lamp,node_9f old_lamp,1.0,0.5,,2,1,0,1
+full,after_drift,失敗回報後再次派送,old_lamp,old_lamp,1.0,0.0,,1,0,0,1

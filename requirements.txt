@@ -1,2 +1,1 @@
-# Week 1 uses the Python standard library only.
-# RDFLib / SGM dependencies can be added once agreed with the teammate.
+rdflib>=7.0,<8

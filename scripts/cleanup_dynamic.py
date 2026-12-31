@@ -16,11 +16,11 @@ def main():
     if not valid_prefix(args.prefix):
         parser.error("prefix must be w2_<8 lowercase hex digits>_")
     c=OM2MClient()
-    names=[args.prefix+"grp"]
-    discovered=c.get("?fu=1&ty=2").require("2000")["m2m:uril"]
+    discovered=[u for ty in (9,2) for u in c.get(f"?fu=1&ty={ty}").require("2000")["m2m:uril"] or []]
+    names=[]
     names.extend(u.rstrip("/").rsplit("/",1)[-1] for u in discovered
                  if u.rstrip("/").rsplit("/",1)[-1].startswith(args.prefix))
-    names.append(args.prefix+"sub")
+    names.append(args.prefix+"sub_sgm_newae")
     existing=[]
     for name in dict.fromkeys(names):
         if c.get(name).rsc=="2000":

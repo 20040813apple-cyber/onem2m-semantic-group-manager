@@ -42,7 +42,7 @@ def main():
 
     def create_containers():
         for cnt in ('cmd', 'cmd2'):
-            c.create(name, CNT, {'m2m:cnt': {'rn': cnt}}).require('2001')
+            c.create(name, CNT, {'m2m:cnt': {'rn': cnt, 'mni': 1}}).require('2001')
             c.create(f'{name}/{cnt}', CIN, cin({'probe': True})).require('2001')
             c.latest(f'{name}/{cnt}').require('2000')
         return 'created and retrieved both containers and CINs'
@@ -81,7 +81,7 @@ def main():
 
     payload = base64.b64encode((ROOT/'semantics/devices/ae_01.rdf').read_bytes()).decode()
     def semantic_descriptor():
-        r = c.create(name, SMD, {'m2m:smd': {'rn': 'desc', 'dcrp': 'application/rdf+xml:1', 'dsp': payload}})
+        r = c.create(name, SMD, {'m2m:smd': {'rn': 'desc', 'dcrp': 4, 'dsp': payload}})
         r.require('2001')
         c.get(name+'/desc').require('2000')
         return c.update(name+'/desc', {'m2m:smd': {'dsp': payload}}).require('2004')

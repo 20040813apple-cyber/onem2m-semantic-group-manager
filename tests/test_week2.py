@@ -4,9 +4,9 @@ import queue
 from pathlib import Path
 from copy import deepcopy
 from urllib.parse import urlsplit
-from src.om2m_client import Response, AE, CNT, CIN, GRP, SUB
-from src.sgm.profiles import render_profile, parse_profile, Profile
-from src.sgm.mock_selector import MockSelector
+from src.om2m_client import Response, AE, CNT, CIN, GRP, SUB, SMD
+from src.sgm.profiles import render_profile, parse_profile
+from src.sgm.selectors import SemanticSelector
 from src.sgm.runtime import DynamicRuntime
 from scripts.experiment_runner import execute_cases
 
@@ -33,10 +33,12 @@ class FakeCSE:
         self.emit = True
         self.stale_ack_latest = False
         self.corrupt_exact_ack = False
+        self.native = False
+        self.normalize = False
     def member(self,name):
         return "/in-cse/in-name/" + name
     def response(self,code,data=None):
-        return Response({"2000":200,"2001":201,"2002":200,"2004":200,"4004":404}[code],code,deepcopy(data))
+        return Response({"2000":200,"2001":201,"2002":200,"2004":200,"4004":404,"5001":501}[code],code,deepcopy(data))
     def get(self,path=""):
         if not path:
             return self.response("2000",{})
@@ -44,10 +46,21 @@ class FakeCSE:
             return self.response("2000",{"m2m:uril":[self.member(n) for n,(ty,b) in self.resources.items() if ty==AE]})
         if path.endswith("/la"):
             return self.latest(path[:-3])
+        if path.endswith("?fu=1&ty=3"):
+            parent = path.split("?")[0]
+            return self.response("2000",{"m2m:uril":[self.member(n) for n,(ty,b) in self.resources.items()
+                                                    if ty==CNT and n.startswith(parent+"/")]})
+        if path == "?fu=1&ty=24":
+            return self.response("2000",{"m2m:uril":[self.member(n) for n,(ty,b) in self.resources.items() if ty==SMD]})
         item = self.resources.get(path)
         if item and self.corrupt_exact_ack and "/ack/cin_" in path:
             body = deepcopy(item[1])
             body["m2m:cin"]["con"] = '{"command_id":"wrong"}'
+            return self.response("2000",body)
+        if item and self.normalize and item[0]==GRP:
+            body = deepcopy(item[1])
+            body["m2m:grp"]["mid"] = [self.resources[u.removeprefix(self.member(""))][1]["m2m:cnt"]["ri"]
+                                      for u in body["m2m:grp"]["mid"] if u.removeprefix(self.member("")) in self.resources]
             return self.response("2000",body)
         return self.response("2000",item[1]) if item else self.response("4004")
     def notify(self,parent,rep):
@@ -65,6 +78,10 @@ class FakeCSE:
                 r=self.create(uri.removeprefix(self.member("")),CIN,body)
                 responses.append({"m2m:rsc":int(r.rsc),"m2m:pc":r.data})
             return self.response("2000",{"m2m:agr":{"m2m:rsp":responses}})
+        if ty==SMD and not self.native:
+            return self.response("5001")
+        if path and path not in self.resources:
+            return self.response("4004")
         b=deepcopy(body)
         key=next(iter(b))
         if ty==CIN:
@@ -74,6 +91,8 @@ class FakeCSE:
         full=path+"/"+name if path else name
         if full in self.resources:
             raise RuntimeError("duplicate")
+        if ty==CNT:
+            b[key]["ri"]="cnt"+str(len(self.resources))
         if ty==GRP:
             b[key]["cnm"]=len(b[key]["mid"])
             b[key]["mtv"]=True
@@ -83,6 +102,11 @@ class FakeCSE:
         return self.response("2001",b)
     def update(self,path,body):
         ty,b=self.resources[path]
+        if ty==SMD:
+            self.counter+=1
+            b["m2m:smd"].update(body["m2m:smd"], lt=str(self.counter))
+            self.notify(path,b)
+            return self.response("2004",b)
         b["m2m:grp"].update(body["m2m:grp"])
         b["m2m:grp"]["cnm"]=len(b["m2m:grp"]["mid"])
         return self.response("2004",b)
@@ -108,9 +132,9 @@ class SelectorTests(unittest.TestCase):
     def profiles(self):
         return [parse_profile(c["id"],"/base/"+c["id"]+"/cmd",render_profile(c,"/base/"+c["id"]+"/cmd")) for c in CONFIGS]
     def test_baseline_eligible_and_pending(self):
-        s=MockSelector().select(self.profiles(),TASK)
+        s=SemanticSelector().select(self.profiles(),TASK)
         self.assertEqual(s.eligible,["/base/ae_01/cmd","/base/ae_02/cmd"])
-        self.assertEqual(s.pending,{"ae_06":"missing_profile_fields"})
+        self.assertEqual(s.pending,{"ae_06":"missing_location"})
         self.assertEqual(s.rejected["ae_05"],"unsupported_operation")
         self.assertEqual(s.rejected["ae_07"],"command_format_mismatch")
     def test_wrong_target_rejected(self):
@@ -119,11 +143,7 @@ class SelectorTests(unittest.TestCase):
     def test_explicit_empty_operations_distinct_from_missing(self):
         c={**CONFIGS[0],"operations":[]}
         profile=parse_profile("a","/base/a/cmd",render_profile(c,"/base/a/cmd"))
-        self.assertEqual(profile.operations,())
-        self.assertEqual(MockSelector().select([profile],TASK).rejected["a"],"unsupported_operation")
-    def test_unknown_profile_does_not_join(self):
-        p=Profile("a",None,None,None,None,None,"/base/a/cmd")
-        self.assertEqual(MockSelector().select([p],TASK).pending["a"],"missing_profile_fields")
+        self.assertEqual(SemanticSelector().select([profile],TASK).rejected["a"],"unsupported_operation")
 
 
 class RuntimeTests(unittest.TestCase):

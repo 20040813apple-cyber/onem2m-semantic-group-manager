@@ -1,0 +1,38 @@
+{
+  "description": "下課後關閉二樓教室照明。expected 為事先人工設定的正確成員清單，不由程式推導。",
+  "devices": [
+    {"id": "light_front_a", "type": "ClassroomLamp", "floor": 2, "room": "classroom", "operations": ["turnOff", "turnOn"], "command_format": "empty-json"},
+    {"id": "panel201", "type": "LEDPanel", "place": "Room201", "operations": ["turnOff", "turnOn"], "command_format": "empty-json", "command_container": "control"},
+    {"id": "acme_x77", "type": "urn:vendor:acme:Troffer", "floor": 2, "room": "classroom", "operations": ["turnOff"], "command_format": "empty-json"},
+    {"id": "light_front_b", "type": "ClassroomLamp", "floor": 1, "room": "classroom", "operations": ["turnOff", "turnOn"], "command_format": "empty-json"},
+    {"id": "panel205", "type": "LEDPanel", "place": "Office205", "operations": ["turnOff", "turnOn"], "command_format": "empty-json"},
+    {"id": "light_hvac", "type": "AirConditioner", "floor": 2, "room": "classroom", "operations": ["turnOff"], "command_format": "empty-json"},
+    {"id": "exit_sign", "type": "EmergencyLamp", "floor": 2, "room": "classroom", "operations": ["turnOn"], "command_format": "empty-json"},
+    {"id": "old_lamp", "type": "ClassroomLamp", "floor": 2, "room": "classroom", "operations": ["turnOff"], "command_format": "legacy"},
+    {"id": "timer_lamp", "type": "ClassroomLamp", "floor": 2, "room": "classroom", "operations": ["turnOff"], "command_format": "empty-json", "inputs": {"turnOff": {"delay": "integer"}}},
+    {"id": "node_9f", "type": "ClassroomLamp", "room": "classroom", "operations": ["turnOff", "turnOn"], "command_format": "empty-json"}
+  ],
+  "stages": [
+    {"id": "initial", "title": "初始異質設備", "actions": [],
+     "expected": ["light_front_a", "panel201", "acme_x77"]},
+    {"id": "register", "title": "新 AE 註冊",
+     "actions": [["add", {"id": "zz_new_1", "type": "LEDPanel", "place": "Room201", "operations": ["turnOff", "turnOn"], "command_format": "empty-json"}]],
+     "expected": ["light_front_a", "panel201", "acme_x77", "zz_new_1"]},
+    {"id": "complete", "title": "描述補全", "actions": [["modify", "node_9f", {"floor": 2}]],
+     "expected": ["light_front_a", "panel201", "acme_x77", "zz_new_1", "node_9f"]},
+    {"id": "relocate", "title": "設備移至一樓", "actions": [["modify", "light_front_a", {"floor": 1}]],
+     "expected": ["panel201", "acme_x77", "zz_new_1", "node_9f"]},
+    {"id": "format", "title": "指令格式變更", "actions": [["modify", "panel201", {"command_format": "legacy"}]],
+     "expected": ["acme_x77", "zz_new_1", "node_9f"]},
+    {"id": "capability", "title": "失去關燈能力", "actions": [["modify", "acme_x77", {"operations": ["turnOn"]}]],
+     "expected": ["zz_new_1", "node_9f"]},
+    {"id": "upgrade", "title": "舊燈具韌體升級", "actions": [["modify", "old_lamp", {"command_format": "empty-json"}]],
+     "expected": ["zz_new_1", "node_9f", "old_lamp"]},
+    {"id": "remove", "title": "AE 移除", "actions": [["remove", "zz_new_1"]],
+     "expected": ["node_9f", "old_lamp"]},
+    {"id": "drift", "title": "功能改變但描述未更新", "actions": [["drift", "node_9f", {"command_format": "legacy"}]],
+     "expected": ["old_lamp"]},
+    {"id": "after_drift", "title": "失敗回報後再次派送", "actions": [],
+     "expected": ["old_lamp"]}
+  ]
+}

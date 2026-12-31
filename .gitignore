@@ -6,3 +6,6 @@ om2m-product/
 reports/*.json
 *.log
 .vscode/
+reports/
+config/custom_devices.json
+config/custom_devices.backup.json

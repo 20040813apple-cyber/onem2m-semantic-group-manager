@@ -2,13 +2,14 @@ from .om2m_client import GRP, CIN, cin
 
 
 class GroupManager:
-    def __init__(self, client, name='grp_off2fCls'):
+    def __init__(self, client, name='grp_off2fCls', label=None):
         self.client, self.name = client, name
+        self.label = label or 'task:' + name.rsplit('grp_', 1)[-1]
 
     def create_group(self, members):
         return self.client.create('', GRP, {'m2m:grp': {
             'rn': self.name, 'mt': 3, 'mnm': 100, 'mid': list(dict.fromkeys(members)),
-            'csy': 1, 'lbl': ['task:off2fCls']}}).require('2001')
+            'csy': 1, 'lbl': [self.label]}}).require('2001')
 
     def get_group(self):
         return self.client.get(self.name).require('2000')['m2m:grp']

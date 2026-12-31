@@ -1,5 +1,7 @@
 # 第二週：動態群組管理（開發分支）
 
+> 第二週當時的紀錄。文中的 MockSelector 已由 `src/sgm/selectors.py` 的 SPARQL＋相容性檢查取代，現況請見 [README](../README.md) 與 [第三週紀錄](week3_results.md)。
+
 本分支不修改第一週 demo 資源。每次執行會產生唯一的 w2_<random>_ 前綴，並僅操作該次 session 的 AE、群組及訂閱；正常退出後清除。請勿同時執行第一週或其他使用 callback port 9090 的測試。
 
 ## 一鍵實驗

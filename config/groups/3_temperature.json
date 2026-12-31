@@ -1,0 +1,19 @@
+{
+  "id": "temp2fCls",
+  "name": "溫度群組",
+  "color": "#a8327e",
+  "description": "控制二樓教室的冷氣與電扇",
+  "target_class": "TemperatureDevice",
+  "location": {
+    "floor": 2,
+    "room": "classroom"
+  },
+  "operations": [
+    "turnOff",
+    "turnOn"
+  ],
+  "command_template": {
+    "format": "empty-json",
+    "parameters": {}
+  }
+}

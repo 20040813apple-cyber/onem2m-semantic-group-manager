@@ -45,7 +45,7 @@ def main():
     p.add_argument("--timeout",type=float,default=45)
     args = p.parse_args()
     run, configs = create_runtime(args)
-    report = {"status":"FAIL","selector":"provisional mock rules (not SPARQL)", "session":run.prefix,"cases":[]}
+    report = {"status":"FAIL","selector":run.manager.selector.label, "session":run.prefix,"cases":[]}
     started = False
     print("Session:", run.prefix, flush=True)
     try:

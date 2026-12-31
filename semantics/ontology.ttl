@@ -1,5 +1,19 @@
 @prefix iot: <urn:iot:> .
+@prefix acme: <urn:vendor:acme:> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-iot:Lamp a rdfs:Class .
-iot:ClassroomLamp rdfs:subClassOf iot:Lamp .
-iot:LEDPanel rdfs:subClassOf iot:Lamp .
+
+# --- Device classes. Different product terms map onto one class (iot:Lamp). ---
+iot:Device a rdfs:Class .
+iot:Lamp a rdfs:Class ; rdfs:subClassOf iot:Device ; rdfs:label "照明設備"@zh .
+iot:ClassroomLamp a rdfs:Class ; rdfs:subClassOf iot:Lamp ; rdfs:label "教室燈具"@zh .
+iot:LEDPanel a rdfs:Class ; rdfs:subClassOf iot:Lamp ; rdfs:label "LED 照明面板"@zh .
+iot:EmergencyLamp a rdfs:Class ; rdfs:subClassOf iot:Lamp ; rdfs:label "緊急照明"@zh .
+acme:Troffer a rdfs:Class ; rdfs:subClassOf iot:LEDPanel ; rdfs:label "嵌入式燈盤"@zh .
+iot:AirConditioner a rdfs:Class ; rdfs:subClassOf iot:Device ; rdfs:label "冷氣"@zh .
+
+# --- Places. A device may say iot:locatedIn <place> instead of iot:floor / iot:room. ---
+iot:Floor1 iot:floor 1 .
+iot:Floor2 iot:floor 2 .
+iot:Room101 iot:locatedIn iot:Floor1 ; iot:room "classroom" .
+iot:Room201 iot:locatedIn iot:Floor2 ; iot:room "classroom" .
+iot:Office205 iot:locatedIn iot:Floor2 ; iot:room "office" .

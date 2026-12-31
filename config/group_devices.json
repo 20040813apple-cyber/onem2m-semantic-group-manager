@@ -1,0 +1,7 @@
+[
+  {"id": "ac_01", "type": "AirConditioner", "floor": 2, "room": "classroom", "operations": ["turnOff", "turnOn"], "command_format": "empty-json"},
+  {"id": "fan_01", "type": "Fan", "floor": 2, "room": "classroom", "operations": ["turnOff", "turnOn"], "command_format": "empty-json"},
+  {"id": "pc_01", "type": "Computer", "floor": 2, "room": "classroom", "operations": ["turnOff", "turnOn"], "command_format": "empty-json"},
+  {"id": "pc_02", "type": "Computer", "floor": 2, "room": "classroom", "operations": ["turnOff", "turnOn"], "command_format": "legacy"},
+  {"id": "router_01", "type": "Router", "floor": 2, "room": "classroom", "operations": ["turnOff", "turnOn"], "command_format": "empty-json"}
+]
