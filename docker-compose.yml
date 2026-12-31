@@ -6,7 +6,9 @@ services:
     ports:
       - "127.0.0.1:${OM2M_PORT:-8080}:8080"
   app:
-    image: python:3.12-slim
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
     working_dir: /workspace
     volumes:
       - .:/workspace
@@ -14,6 +16,7 @@ services:
       OM2M_BASE: ${OM2M_BASE:-http://om2m:8080/~/in-cse/in-name}
       OM2M_ORIGIN: ${OM2M_ORIGIN:-admin:admin}
       CALLBACK_BASE: ${CALLBACK_BASE:-http://app:9090/notify}
+      DEVICE_CALLBACK_BASE: ${DEVICE_CALLBACK_BASE:-http://app:9091/notify}
       PYTHONDONTWRITEBYTECODE: "1"
     command: ["sleep", "infinity"]
     depends_on:

@@ -48,8 +48,9 @@ def wait_acks(server, devices, command, expected, timeout):
         if device.name in acks:
             continue
         ack = device.execute_command(cmd)
-        device.send_ack(ack)
-        stored = content(device.client.latest(device.name + '/ack').require('2000'))
+        # Read the exact resource: OM2M's /la is ambiguous for two ACKs within one second.
+        rn = device.send_ack(ack)['m2m:cin']['rn']
+        stored = content(device.client.get(f'{device.name}/ack/{rn}').require('2000'))
         check(stored == ack, f'{device.name} acknowledgement stored')
         acks[device.name] = ack
         if not set(acks) <= expected:

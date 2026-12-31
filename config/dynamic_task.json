@@ -1,9 +1,8 @@
 {
-  "id":"off2fCls",
-  "target_types":["ClassroomLamp","LEDPanel","EmergencyLamp"],
-  "floor":2,
-  "room":"classroom",
-  "operation":"turnOff",
-  "parameters":{},
-  "command_format":"empty-json"
+  "id": "off2fCls",
+  "description": "關閉二樓教室照明",
+  "target_class": "Lamp",
+  "location": {"floor": 2, "room": "classroom"},
+  "operation": "turnOff",
+  "command_template": {"format": "empty-json", "parameters": {}}
 }

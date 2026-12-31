@@ -28,7 +28,8 @@ class NotificationServer:
                 if not isinstance(signal, dict):
                     self.send_error(400)
                     return
-                if not (signal.get('vrq') or signal.get('m2m:vrq') or signal.get('sud') or signal.get('m2m:sud')):
+                # sud=true announces that the subscribed resource (e.g. an AE) was deleted: a real event.
+                if not (signal.get('vrq') or signal.get('m2m:vrq')):
                     outer.events.put((self.path, signal))
                 self.send_response(200)
                 self.send_header('X-M2M-RSC', '2000')

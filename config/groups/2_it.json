@@ -1,0 +1,19 @@
+{
+  "id": "it2fCls",
+  "name": "資訊設備群組",
+  "color": "#2563c9",
+  "description": "控制二樓教室的電腦與路由器",
+  "target_class": "ITDevice",
+  "location": {
+    "floor": 2,
+    "room": "classroom"
+  },
+  "operations": [
+    "turnOff",
+    "turnOn"
+  ],
+  "command_template": {
+    "format": "empty-json",
+    "parameters": {}
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "light2fCls",
+  "name": "照明群組",
+  "color": "#b86e00",
+  "description": "控制二樓教室照明",
+  "target_class": "Lamp",
+  "location": {
+    "floor": 2,
+    "room": "classroom"
+  },
+  "operations": [
+    "turnOff",
+    "turnOn"
+  ],
+  "command_template": {
+    "format": "empty-json",
+    "parameters": {}
+  }
+}

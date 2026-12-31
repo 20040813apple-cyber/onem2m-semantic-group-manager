@@ -1,0 +1,10 @@
+@prefix iot: <urn:iot:> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# --- Classes behind the IT and temperature groups; loaded together with ontology.ttl. ---
+iot:ITDevice a rdfs:Class ; rdfs:subClassOf iot:Device ; rdfs:label "資訊設備"@zh .
+iot:Computer a rdfs:Class ; rdfs:subClassOf iot:ITDevice ; rdfs:label "電腦"@zh .
+iot:Router a rdfs:Class ; rdfs:subClassOf iot:ITDevice ; rdfs:label "路由器"@zh .
+iot:TemperatureDevice a rdfs:Class ; rdfs:subClassOf iot:Device ; rdfs:label "溫度設備"@zh .
+iot:AirConditioner rdfs:subClassOf iot:TemperatureDevice .
+iot:Fan a rdfs:Class ; rdfs:subClassOf iot:TemperatureDevice ; rdfs:label "電扇"@zh .
